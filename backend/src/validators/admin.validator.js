@@ -4,4 +4,8 @@ const companyApprovalValidator = [
   body("isApproved").isBoolean().withMessage("Approval status must be true or false")
 ];
 
-module.exports = { companyApprovalValidator };
+const userStatusValidator = [
+  body("isActive").isBoolean().withMessage("Active status must be true or false")
+];
+
+module.exports = { companyApprovalValidator, userStatusValidator };

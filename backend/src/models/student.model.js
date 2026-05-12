@@ -83,10 +83,37 @@ const getResumesByStudentId = async (studentId) => {
   return rows;
 };
 
+const listStudents = async () => {
+  const [rows] = await pool.execute(
+    `SELECT
+      s.id,
+      s.user_id,
+      s.enrollment_no,
+      s.department,
+      s.course,
+      s.graduation_year,
+      s.cgpa,
+      s.backlog_count,
+      s.placement_status,
+      s.created_at,
+      u.full_name,
+      u.email,
+      u.phone,
+      u.is_active,
+      u.is_verified
+    FROM students s
+    INNER JOIN users u ON u.id = s.user_id
+    ORDER BY s.created_at DESC`
+  );
+
+  return rows;
+};
+
 module.exports = {
   createStudentProfile,
   getStudentProfileByUserId,
   updateStudentProfile,
   createResume,
-  getResumesByStudentId
+  getResumesByStudentId,
+  listStudents
 };
