@@ -73,6 +73,10 @@ const login = async ({ email, password }) => {
     throw new ApiError(401, "Invalid email or password");
   }
 
+  if (!user.is_active) {
+    throw new ApiError(403, "Your account has been blocked. Please contact the administrator.");
+  }
+
   const passwordMatches = await comparePassword(password, user.password_hash);
 
   if (!passwordMatches) {

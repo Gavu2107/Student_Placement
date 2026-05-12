@@ -23,6 +23,11 @@ const findUserById = async (id) => {
   return rows[0] || null;
 };
 
+const updateUserActiveStatus = async (id, isActive) => {
+  const [result] = await pool.execute("UPDATE users SET is_active = ? WHERE id = ?", [isActive, id]);
+  return result.affectedRows;
+};
+
 const updateLastLogin = async (id) => {
   await pool.execute("UPDATE users SET last_login_at = NOW() WHERE id = ?", [id]);
 };
@@ -31,5 +36,6 @@ module.exports = {
   createUser,
   findUserByEmail,
   findUserById,
+  updateUserActiveStatus,
   updateLastLogin
 };
