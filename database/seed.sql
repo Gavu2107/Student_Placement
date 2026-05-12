@@ -1,64 +1,85 @@
 USE student_placement_portal;
 
 INSERT INTO users (full_name, email, phone, password_hash, role, is_active, is_verified)
-VALUES
-  (
-    'TCS Recruiter',
-    'hr.tcs@example.com',
-    '9876500001',
-    '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
-    'company',
-    TRUE,
-    TRUE
-  ),
-  (
-    'Infosys Recruiter',
-    'hr.infosys@example.com',
-    '9876500002',
-    '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
-    'company',
-    TRUE,
-    TRUE
-  ),
-  (
-    'Wipro Recruiter',
-    'hr.wipro@example.com',
-    '9876500003',
-    '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
-    'company',
-    TRUE,
-    TRUE
-  );
+SELECT
+  'TCS Recruiter',
+  'hr.tcs@example.com',
+  '9876500001',
+  '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
+  'company',
+  TRUE,
+  TRUE
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'hr.tcs@example.com'
+);
 
 INSERT INTO users (full_name, email, phone, password_hash, role, is_active, is_verified)
-VALUES
-  (
-    'Super Admin',
-    'superadmin@college.edu',
-    '9876500098',
-    '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
-    'super_admin',
-    TRUE,
-    TRUE
-  ),
-  (
-    'Placement Admin',
-    'admin@college.edu',
-    '9876500099',
-    '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
-    'admin',
-    TRUE,
-    TRUE
-  );
+SELECT
+  'Infosys Recruiter',
+  'hr.infosys@example.com',
+  '9876500002',
+  '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
+  'company',
+  TRUE,
+  TRUE
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'hr.infosys@example.com'
+);
+
+INSERT INTO users (full_name, email, phone, password_hash, role, is_active, is_verified)
+SELECT
+  'Wipro Recruiter',
+  'hr.wipro@example.com',
+  '9876500003',
+  '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
+  'company',
+  TRUE,
+  TRUE
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'hr.wipro@example.com'
+);
+
+INSERT INTO users (full_name, email, phone, password_hash, role, is_active, is_verified)
+SELECT
+  'Super Admin',
+  'superadmin@college.edu',
+  '9876500098',
+  '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
+  'super_admin',
+  TRUE,
+  TRUE
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'superadmin@college.edu'
+);
+
+INSERT INTO users (full_name, email, phone, password_hash, role, is_active, is_verified)
+SELECT
+  'Placement Admin',
+  'admin@college.edu',
+  '9876500099',
+  '$2a$10$PDUOflxyqypBKqKbviybleknVQKvDo5Ns7QWGRlFrWQJFbAJfiG6S',
+  'admin',
+  TRUE,
+  TRUE
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE email = 'admin@college.edu'
+);
 
 INSERT INTO admins (user_id, designation)
 SELECT u.id, 'System Owner'
 FROM users u
 WHERE u.email = 'superadmin@college.edu'
-UNION ALL
+  AND NOT EXISTS (
+    SELECT 1 FROM admins a WHERE a.user_id = u.id
+  );
+
+INSERT INTO admins (user_id, designation)
 SELECT u.id, 'Placement Head'
 FROM users u
-WHERE u.email = 'admin@college.edu';
+WHERE u.email = 'admin@college.edu'
+  AND NOT EXISTS (
+    SELECT 1 FROM admins a WHERE a.user_id = u.id
+  );
 
 INSERT INTO companies (
   user_id,
@@ -85,6 +106,9 @@ SELECT
   TRUE
 FROM users u
 WHERE u.email = 'hr.tcs@example.com'
+  AND NOT EXISTS (
+    SELECT 1 FROM companies c WHERE c.user_id = u.id
+  )
 UNION ALL
 SELECT
   u.id,
@@ -99,6 +123,9 @@ SELECT
   TRUE
 FROM users u
 WHERE u.email = 'hr.infosys@example.com'
+  AND NOT EXISTS (
+    SELECT 1 FROM companies c WHERE c.user_id = u.id
+  )
 UNION ALL
 SELECT
   u.id,
@@ -112,7 +139,10 @@ SELECT
   'Pune',
   TRUE
 FROM users u
-WHERE u.email = 'hr.wipro@example.com';
+WHERE u.email = 'hr.wipro@example.com'
+  AND NOT EXISTS (
+    SELECT 1 FROM companies c WHERE c.user_id = u.id
+  );
 
 INSERT INTO jobs (
   company_id,
@@ -157,6 +187,13 @@ SELECT
   c.user_id
 FROM companies c
 WHERE c.company_name = 'Tata Consultancy Services'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM jobs j
+    WHERE j.company_id = c.id
+      AND j.title = 'Graduate Trainee Engineer'
+      AND j.graduation_year = 2026
+  )
 UNION ALL
 SELECT
   c.id,
@@ -180,6 +217,13 @@ SELECT
   c.user_id
 FROM companies c
 WHERE c.company_name = 'Infosys'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM jobs j
+    WHERE j.company_id = c.id
+      AND j.title = 'Systems Engineer'
+      AND j.graduation_year = 2026
+  )
 UNION ALL
 SELECT
   c.id,
@@ -202,4 +246,11 @@ SELECT
   'open',
   c.user_id
 FROM companies c
-WHERE c.company_name = 'Wipro';
+WHERE c.company_name = 'Wipro'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM jobs j
+    WHERE j.company_id = c.id
+      AND j.title = 'Project Engineer'
+      AND j.graduation_year = 2026
+  );

@@ -27,13 +27,16 @@ const listCompanies = async () => {
   const [rows] = await pool.execute(
     `SELECT
       c.id,
+      c.user_id,
       c.company_name,
       c.industry,
       c.location,
       c.is_approved,
       c.created_at,
       u.email,
-      u.full_name
+      u.full_name,
+      u.is_active,
+      u.is_verified
     FROM companies c
     INNER JOIN users u ON u.id = c.user_id
     ORDER BY c.created_at DESC`
